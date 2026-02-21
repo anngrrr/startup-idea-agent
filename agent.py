@@ -1,24 +1,19 @@
-import os
+from dotenv import load_dotenv
 from langchain_chroma import Chroma
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
-
 from langchain_openai import OpenAIEmbeddings
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain.docstore.document import Document
 from langchain_core.prompts import ChatPromptTemplate
-import pandas as pd
-
 from langchain_openai import ChatOpenAI
 
+load_dotenv()
 
-df = pd.read_csv("./data/2023-07-13-yc-companies.csv", usecols=['long_description'])
-df = df.drop_duplicates()
-docs = [Document(page_content=row['long_description']) for _, row in df.iterrows()]
 
-text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
-splits = text_splitter.split_documents (docs)
-vectorstore = Chroma.from_documents (documents=splits, embedding=OpenAIEmbeddings())
+# Load existing Chroma vectorstore
+vectorstore = Chroma(
+    persist_directory="./chroma_db",
+    embedding_function=OpenAIEmbeddings()
+)
 
 retriever = vectorstore.as_retriever()
 prompt = ChatPromptTemplate.from_messages(
@@ -33,9 +28,10 @@ prompt = ChatPromptTemplate.from_messages(
 
 
 def format_docs(docs):
+    """Format documents for context injection."""
     return "\n\n".join(doc.page_content for doc in docs)
 
-llm = ChatOpenAI(model="gpt-3.5-turbo-0125")
+llm = ChatOpenAI(model="gpt-4o-mini-2024-07-18")
 
 rag_chain = (
     {"context": retriever | format_docs, "question": RunnablePassthrough()}
@@ -44,5 +40,5 @@ rag_chain = (
     | StrOutputParser()
 )
 
-
-rag_chain.invoke ("Generate a company idea for the HR industry baes on provided context")
+result = rag_chain.invoke("Generate a company idea for the HR industry baes on provided context")
+print(result)

@@ -1,0 +1,13 @@
+[project]
+name = "startup-idea-agent"
+version = "0.1.0"
+description = "A minimal agentic RAG system that generates startup ideas."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "langchain-chroma>=1.1.0",
+    "langchain-core>=1.2.14",
+    "langchain-openai>=1.1.10",
+    "langchain-text-splitters>=1.1.1",
+    "pandas>=3.0.1",
+]
